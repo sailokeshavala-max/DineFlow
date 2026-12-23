@@ -1,4 +1,5 @@
 import StaffManagement from "./StaffManagement";
+import RestaurantSettings from "./RestaurantSettings";
 import { useEffect, useState } from "react";
 import "./AdminDashboard.css";
 import MenuManagement from "./MenuManagement";
@@ -383,7 +384,7 @@ export default function AdminDashboard({
     setRefresh((value) => value + 1);
   }}
 /><OrderHistory token={token} />
-
+<RestaurantSettings token={token} />
       </main>
 
       <footer className="admin-footer">
