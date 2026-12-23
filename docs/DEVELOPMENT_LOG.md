@@ -194,3 +194,39 @@ Git checkpoint:
 
     git commit -m "feat: implement revenue analytics and sales reports"
     git push
+
+### Phase 4 - Step 10.8.1: Public Restaurant Settings
+
+Status: Completed and tested
+
+Features:
+- Public restaurant configuration API
+- Customer-facing restaurant name
+- Opening hours and currency
+- GST percentage retrieval
+- Integer basis-point representation
+- Tax configuration validation
+
+Files created:
+- server/src/routes/publicSettings.ts
+
+Files modified:
+- server/src/server.ts
+
+Verification commands:
+
+    cd server
+    npm run build
+
+    Invoke-RestMethod -Uri "http://localhost:5000/api/public-settings"
+
+Git checkpoint:
+
+    git commit -m "feat: add public restaurant settings API"
+    git push
+
+Pending:
+- Customer cart GST calculation
+- Checkout total synchronization
+- Admin GST editing
+- End-to-end tax verification

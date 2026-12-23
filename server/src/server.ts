@@ -19,6 +19,7 @@ import adminTableRoutes from "./routes/adminTables.js";
 import adminOrderRoutes from "./routes/adminOrders.js";
 import adminSettingsRoutes from "./routes/adminSettings.js";
 import adminAnalyticsRoutes from "./routes/adminAnalytics.js";
+import publicSettingsRoutes from "./routes/publicSettings.js";
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -56,6 +57,7 @@ app.use("/api/admin-tables", adminTableRoutes);
 app.use("/api/admin-orders", adminOrderRoutes);
 app.use("/api/admin-settings", adminSettingsRoutes);
 app.use("/api/admin-analytics", adminAnalyticsRoutes);
+app.use("/api/public-settings", publicSettingsRoutes);
 // Home API
 app.get("/", (_req, res) => {
   res.json({
