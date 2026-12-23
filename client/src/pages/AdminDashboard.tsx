@@ -2,6 +2,7 @@ import StaffManagement from "./StaffManagement";
 import RestaurantSettings from "./RestaurantSettings";
 import { useEffect, useState } from "react";
 import "./AdminDashboard.css";
+import RevenueAnalytics from "./RevenueAnalytics";
 import MenuManagement from "./MenuManagement";
 import TableManagement from "./TableManagement";
 import OrderHistory from "./OrderHistory";
@@ -385,6 +386,7 @@ export default function AdminDashboard({
   }}
 /><OrderHistory token={token} />
 <RestaurantSettings token={token} />
+<RevenueAnalytics token={token} />
       </main>
 
       <footer className="admin-footer">
