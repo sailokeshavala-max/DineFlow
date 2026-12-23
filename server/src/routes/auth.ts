@@ -115,7 +115,10 @@ router.post("/login", loginLimiter, async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Staff login failed");
+    console.error("Staff login failed:", {
+    name: error instanceof Error ? error.name : "Unknown",
+    code: (error as { code?: string })?.code
+    });
 
     return res.status(500).json({
       success: false,

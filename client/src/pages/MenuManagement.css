@@ -1,0 +1,268 @@
+
+.mm-section {
+  margin-top: 40px;
+  color: #eef5ee;
+}
+
+.mm-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.mm-heading h2 {
+  margin: 8px 0;
+  font-size: 30px;
+}
+
+.mm-heading p,
+.mm-muted {
+  color: #9fb2a4;
+}
+
+.mm-eyebrow {
+  color: #b7e59c;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.mm-stats {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+}
+
+.mm-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: #202d24;
+  border: 1px solid #354b3b;
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.mm-stats span {
+  color: #a5b8aa;
+}
+
+.mm-stats strong {
+  font-size: 30px;
+  color: #b7e59c;
+}
+
+.mm-panel {
+  background: #202d24;
+  border: 1px solid #354b3b;
+  border-radius: 14px;
+  padding: 24px;
+  margin-top: 22px;
+}
+
+.mm-panel h3 {
+  margin: 0 0 20px;
+}
+
+.mm-category-form,
+.mm-category-list,
+.mm-buttons,
+.mm-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.mm-category-list {
+  margin-top: 20px;
+}
+
+.mm-section input:not([type="checkbox"]),
+.mm-section textarea,
+.mm-section select {
+  box-sizing: border-box;
+  width: 100%;
+  background: #142018;
+  border: 1px solid #405246;
+  color: #eef5ee;
+  border-radius: 8px;
+  padding: 12px;
+  font: inherit;
+}
+
+.mm-section input:focus,
+.mm-section select:focus,
+.mm-section textarea:focus {
+  outline: 2px solid #b7e59c;
+  outline-offset: 2px;
+}
+
+.mm-category-form input {
+  flex: 1;
+  min-width: 180px;
+}
+
+.mm-section button {
+  background: #b7e59c;
+  color: #182b19;
+  font-weight: 600;
+  border: 1px solid transparent;
+  padding: 11px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.mm-section button:hover {
+  filter: brightness(1.08);
+}
+
+.mm-section button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mm-section .mm-secondary,
+.mm-section .mm-category {
+  background: #304234;
+  color: #dceadd;
+  border: 1px solid #49604f;
+}
+
+.mm-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.mm-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #c5d6c7;
+  font-size: 14px;
+}
+
+.mm-panel textarea {
+  resize: vertical;
+}
+
+.mm-options {
+  margin: 22px 0;
+}
+
+.mm-options label {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.mm-options input {
+  accent-color: #b7e59c;
+  width: 18px;
+  height: 18px;
+}
+
+.mm-filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 14px;
+}
+
+.mm-food-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 16px;
+}
+
+.mm-food-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  background: #142018;
+  border: 1px solid #354b3b;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.mm-card-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.mm-food-card h3 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.mm-food-card p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #a5b8aa;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.mm-price {
+  color: #b7e59c;
+  font-size: 24px;
+  margin-top: auto;
+}
+
+.mm-veg,
+.mm-available {
+  color: #86efac;
+}
+
+.mm-nonveg,
+.mm-unavailable {
+  color: #fca5a5;
+}
+
+.mm-bestseller {
+  color: #fbbf24;
+}
+
+.mm-error,
+.mm-success {
+  padding: 15px;
+  border-radius: 8px;
+  margin: 16px 0;
+}
+
+.mm-error {
+  background: #3b2424;
+  border: 1px solid #914747;
+  color: #fca5a5;
+}
+
+.mm-success {
+  background: #234b34;
+  border: 1px solid #416e4b;
+  color: #86efac;
+}
+
+@media (max-width: 700px) {
+  .mm-form-grid,
+  .mm-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .mm-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mm-panel {
+    padding: 16px;
+  }
+}

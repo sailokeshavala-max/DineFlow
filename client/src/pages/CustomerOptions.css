@@ -1,0 +1,244 @@
+
+/* ==========================================
+   DINEFLOW FOOD CUSTOMIZATION
+   ========================================== */
+
+.customizable-label {
+  display: inline-block;
+  align-self: flex-start;
+  color: #b7e59c;
+  background: #b7e59c12;
+  border: 1px solid #b7e59c25;
+  padding: 5px 9px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* CUSTOMIZATION DIALOG */
+
+.customization-dialog {
+  width: min(540px, calc(100% - 30px));
+  max-height: 90dvh;
+  padding: 0;
+  margin: auto;
+  border: 1px solid #405246;
+  border-radius: 24px;
+  background: #202d24;
+  color: #f4f7f4;
+  box-shadow: 0 30px 100px #0009;
+  overflow-y: auto;
+  animation: customization-open 0.3s ease;
+}
+
+.customization-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(7px);
+}
+
+.customization-panel {
+  padding: 30px;
+}
+
+.customization-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.customization-heading h2 {
+  font-size: 29px;
+  margin: 12px 0;
+}
+
+.close-customization {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  background: #101713;
+  color: #b7e59c;
+  border: 1px solid #405246;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.close-customization:hover {
+  background: #35493b;
+}
+
+.customization-description {
+  color: #a9b9ad;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.customization-base-price {
+  color: #b7e59c;
+  display: block;
+  margin: 18px 0;
+}
+
+/* VARIANTS AND ADD-ONS */
+
+.option-group {
+  border: 0;
+  padding: 0;
+  margin: 25px 0;
+  min-width: 0;
+}
+
+.option-group legend {
+  color: #f4f7f4;
+  font-weight: 700;
+  font-size: 16px;
+  padding: 0 0 12px;
+}
+
+.option-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  margin-bottom: 10px;
+  border: 1px solid #405246;
+  border-radius: 12px;
+  background: #142019;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.option-row:hover {
+  border-color: #b7e59c;
+}
+
+.option-row.option-selected {
+  border-color: #b7e59c;
+  background: #b7e59c12;
+}
+
+.option-row input {
+  accent-color: #b7e59c;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.option-row span {
+  flex: 1;
+}
+
+.option-row strong {
+  color: #b7e59c;
+  font-size: 14px;
+}
+
+/* QUANTITY AND PRICE */
+
+.customization-quantity {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 20px 0;
+  border-top: 1px solid #405246;
+}
+
+.customization-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 0;
+  border-top: 1px solid #405246;
+}
+
+.customization-total strong {
+  color: #b7e59c;
+  font-size: 28px;
+}
+
+.confirm-customization {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 12px;
+  background: #b7e59c;
+  color: #182b19;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.confirm-customization:hover {
+  background: #cff5b6;
+  box-shadow: 0 8px 25px #b7e59c30;
+}
+
+.confirm-customization:active {
+  transform: scale(0.98);
+}
+
+/* CUSTOMIZED CART ITEMS */
+
+.cart-customization {
+  color: #b7e59c;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-bottom: 5px;
+}
+
+.cart-customization:last-of-type {
+  margin-bottom: 10px;
+}
+
+/* ANIMATION */
+
+@keyframes customization-open {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 600px) {
+  .customization-dialog {
+    border-radius: 18px;
+  }
+
+  .customization-panel {
+    padding: 20px;
+  }
+
+  .customization-heading h2 {
+    font-size: 23px;
+  }
+
+  .option-row {
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .option-row strong {
+    font-size: 13px;
+  }
+
+  .customization-total strong {
+    font-size: 23px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .customization-dialog,
+  .customization-dialog * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

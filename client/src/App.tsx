@@ -1,3 +1,7 @@
+import WaiterDashboard from "./pages/WaiterDashboard";
+import KitchenDashboard from "./pages/KitchenDashboard";
+import CustomerMenu from "./pages/CustomerMenu";
+import AdminDashboard from "./pages/AdminDashboard";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import "./App.css";
@@ -34,7 +38,7 @@ const dashboards = {
   ],
 };
 
-function App() {
+function StaffApp() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -139,9 +143,41 @@ function App() {
     setTestMessage("");
     setError("");
   }
-
+if (user?.role === "KITCHEN" && token) {
+  return (
+    <KitchenDashboard
+      token={token}
+      onLogout={() => {
+        setToken("");
+        setUser(null);
+      }}
+    />
+  );
+}
   // Staff dashboard
 
+ if (user?.role === "ADMIN" && token) {
+  return (
+    <AdminDashboard
+      token={token}
+      onLogout={() => {
+        setToken("");
+        setUser(null);
+      }}
+    />
+  );
+}
+  if (user?.role === "WAITER" && token) {
+  return (
+    <WaiterDashboard
+      token={token}
+      onLogout={() => {
+        setToken("");
+        setUser(null);
+      }}
+    />
+  );
+}
   if (user) {
     return (
       <div className="dashboard">
@@ -318,6 +354,17 @@ function App() {
 
     </div>
   );
+}
+
+function App() {
+  if (
+    window.location.pathname === "/menu" ||
+    window.location.pathname === "/menu/"
+  ) {
+    return <CustomerMenu />;
+  }
+
+  return <StaffApp />;
 }
 
 export default App;

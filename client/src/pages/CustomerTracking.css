@@ -1,0 +1,171 @@
+
+/* ==========================================
+   DINEFLOW CUSTOMER ORDER TRACKING
+   ========================================== */
+
+.tracking-container {
+  margin-top: 30px;
+  padding: 25px;
+  background: #142019;
+  border: 1px solid #405246;
+  border-radius: 18px;
+  text-align: left;
+}
+
+.tracking-container h3 {
+  color: #b7e59c;
+  font-size: 23px;
+  margin: 0 0 12px;
+}
+
+.tracking-live {
+  color: #b7e59c;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* PROGRESS BAR */
+
+.tracking-progress {
+  width: 100%;
+  height: 8px;
+  background: #35493b;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 25px 0;
+}
+
+.tracking-progress-fill {
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    #65a765,
+    #b7e59c
+  );
+
+  border-radius: 20px;
+  transition: width 0.7s ease;
+}
+
+/* TIMELINE */
+
+.tracking-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.tracking-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 18px;
+  background: #202d24;
+  border: 1px solid #35493b;
+  border-radius: 14px;
+  opacity: 0.55;
+  transition: 0.3s ease;
+}
+
+.tracking-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  font-size: 23px;
+  background: #304234;
+  border-radius: 12px;
+}
+
+.tracking-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.tracking-info h4 {
+  font-size: 15px;
+  margin: 0 0 6px;
+  color: #f4f7f4;
+}
+
+.tracking-info p {
+  font-size: 12px;
+  color: #a9b9ad;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.tracking-info small {
+  display: block;
+  color: #b7e59c;
+  margin-top: 8px;
+  font-size: 11px;
+}
+
+.tracking-check {
+  color: #b7e59c;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+/* COMPLETED STAGES */
+
+.tracking-step.tracking-completed {
+  opacity: 1;
+  border-color: #65a765;
+}
+
+/* CURRENT STAGE */
+
+.tracking-step.tracking-current {
+  opacity: 1;
+  border-color: #b7e59c;
+  background: #b7e59c12;
+  animation: tracking-pulse 2s ease-in-out infinite;
+}
+
+@keyframes tracking-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 #b7e59c00;
+  }
+
+  50% {
+    box-shadow: 0 0 20px 0 #b7e59c22;
+  }
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 600px) {
+
+  .tracking-container {
+    padding: 15px;
+  }
+
+  .tracking-step {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .tracking-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
+
+  .tracking-info h4 {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .tracking-step,
+  .tracking-progress-fill {
+    animation: none !important;
+    transition: none !important;
+  }
+}
