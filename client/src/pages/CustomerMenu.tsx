@@ -1,8 +1,9 @@
-
 import { useEffect, useRef, useState } from "react";
 import CustomerCheckout from "./CustomerCheckout";
 import "./CustomerMenu.css";
 import "./CustomerOptions.css";
+import useRestaurantSettings from "../hooks/useRestaurantSettings";
+import { calculateTaxPaise } from "../utils/tax";
 
 const API = "http://localhost:5000/api";
 
@@ -85,6 +86,13 @@ function formatPrice(price: number) {
 // ==========================================
 
 function CustomerMenu() {
+
+  const {
+    gstBasisPoints,
+    loading: settingsLoading,
+    error: settingsError,
+    reloadSettings,
+  } = useRestaurantSettings();
 
   const [categories, setCategories] =
     useState<Category[]>([]);
@@ -469,6 +477,14 @@ function CustomerMenu() {
     0
   );
 
+  const taxPaise =
+    gstBasisPoints === null
+      ? null
+      : calculateTaxPaise(subtotalPaise, gstBasisPoints);
+
+  const totalPaise =
+    taxPaise === null ? null : subtotalPaise + taxPaise;
+
   // ==========================================
   // SEARCH AND FILTERING
   // ==========================================
@@ -671,16 +687,21 @@ function CustomerMenu() {
 
         <section className="customer-controls">
 
-          <input
-            type="search"
-            className="food-search"
-            aria-label="Search food"
-            placeholder="Search your favourite food..."
-            value={search}
-            onChange={(event) =>
-              setSearch(event.target.value)
-            }
-          />
+         <input
+  type="search"
+  name="dineflow-food-search"
+  className="food-search"
+  aria-label="Search food"
+  placeholder="Search your favourite food..."
+  autoComplete="off"
+  autoCorrect="off"
+  autoCapitalize="off"
+  spellCheck={false}
+  value={search}
+  onChange={(event) =>
+    setSearch(event.target.value)
+  }
+/>
 
           <div className="category-buttons">
 
@@ -1169,20 +1190,28 @@ function CustomerMenu() {
 
                 </div>
 
+                <div className="cart-summary-row">
+                  <span>
+                    GST{gstBasisPoints !== null
+                      ? ` (${gstBasisPoints / 100}%)`
+                      : ""}
+                  </span>
+                  <strong>
+                    {taxPaise === null
+                      ? (settingsLoading ? "Loading..." : "Unavailable")
+                      : formatPrice(taxPaise / 100)}
+                  </strong>
+                </div>
+
                 <hr />
 
                 <div className="cart-summary-row cart-total">
-
-                  <span>Estimated Total</span>
-
+                  <span>Grand Total</span>
                   <strong>
-
-                    {formatPrice(
-                      subtotalPaise / 100
-                    )}
-
+                    {totalPaise === null
+                      ? (settingsLoading ? "Loading..." : "Unavailable")
+                      : formatPrice(totalPaise / 100)}
                   </strong>
-
                 </div>
 
               </div>
@@ -1198,6 +1227,19 @@ function CustomerMenu() {
             CONNECTED TO BACKEND ORDER API
         ================================== */}
 
+        {cart.length > 0 && settingsError && (
+          <div className="customer-error" role="alert">
+            <p>{settingsError}</p>
+            <button
+              type="button"
+              className="checkout-button"
+              onClick={reloadSettings}
+            >
+              Retry Restaurant Settings
+            </button>
+          </div>
+        )}
+
         <CustomerCheckout
 
           tableToken={tableToken}
@@ -1205,6 +1247,9 @@ function CustomerMenu() {
           tableNumber={table?.number ?? null}
 
           subtotalPaise={subtotalPaise}
+          gstBasisPoints={gstBasisPoints}
+          taxPaise={taxPaise}
+          totalPaise={totalPaise}
 
           items={cart.map((entry) => ({
 

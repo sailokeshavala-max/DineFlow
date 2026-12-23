@@ -230,3 +230,17 @@ Pending:
 - Checkout total synchronization
 - Admin GST editing
 - End-to-end tax verification
+### Phase 4 - Step 10.8.2: Customer GST Integration
+
+Status: Completed
+
+- Integrated restaurant tax settings.
+- Added GST calculation to the shopping cart.
+- Added GST breakdown to checkout.
+- Preserved order validation and live tracking.
+- Improved food search autofill protection.
+- Verified customer ordering functionality.
+
+Pending:
+- Admin GST editing.
+- Nonzero GST payment and receipt testing.
