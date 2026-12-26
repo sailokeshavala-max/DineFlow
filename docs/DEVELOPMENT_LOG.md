@@ -254,3 +254,7 @@ Pending:
 - Added portion and add-on management.
 - Connected advanced menu sidebar section.
 - Backend and frontend tested.
+
+### UI Refinement - Step 1
+- Installed Lucide React.
+- Created shared design system and typography.
