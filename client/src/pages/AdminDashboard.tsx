@@ -1,3 +1,4 @@
+import AdminWorkspace from "./AdminWorkspace";
 import StaffManagement from "./StaffManagement";
 import RestaurantSettings from "./RestaurantSettings";
 import { useEffect, useState } from "react";
@@ -231,7 +232,7 @@ export default function AdminDashboard({
 
       </header>
 
-      <main className="admin-main">
+      <main className="admin-main"><AdminWorkspace>
 
         <section className="admin-hero">
 
@@ -387,7 +388,7 @@ export default function AdminDashboard({
 /><OrderHistory token={token} />
 <RestaurantSettings token={token} />
 <RevenueAnalytics token={token} />
-      </main>
+      </AdminWorkspace></main>
 
       <footer className="admin-footer">
         DineFlow · Administration Portal
