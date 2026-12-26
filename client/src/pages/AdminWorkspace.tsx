@@ -1,3 +1,4 @@
+import AdvancedMenu from "./AdvancedMenu";
 
 import {
   Children,
@@ -28,6 +29,12 @@ const tabs = [
     label: "Menu Management",
     icon: "🍽️",
     component: MenuManagement,
+  },
+  {
+    id: "options",
+    label: "Food Images & Options",
+    icon: "✦",
+    component: AdvancedMenu,
   },
   {
     id: "staff",
@@ -77,6 +84,7 @@ export default function AdminWorkspace({
   const sections: Record<Section, ReactNode[]> = {
     overview: [],
     menu: [],
+    options: [],
     staff: [],
     tables: [],
     orders: [],

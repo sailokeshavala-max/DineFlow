@@ -1,3 +1,4 @@
+import AdvancedMenu from "./AdvancedMenu";
 import AdminWorkspace from "./AdminWorkspace";
 import StaffManagement from "./StaffManagement";
 import RestaurantSettings from "./RestaurantSettings";
@@ -388,7 +389,8 @@ export default function AdminDashboard({
 /><OrderHistory token={token} />
 <RestaurantSettings token={token} />
 <RevenueAnalytics token={token} />
-      </AdminWorkspace></main>
+      <AdvancedMenu token={token} />
+</AdminWorkspace></main>
 
       <footer className="admin-footer">
         DineFlow · Administration Portal
