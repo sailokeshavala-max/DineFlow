@@ -1,18 +1,35 @@
-import useKitchenRealtime from "../hooks/useKitchenRealtime";
+
 import { useEffect, useState } from "react";
+
+import {
+  ChefHat,
+  LayoutGrid,
+  ClipboardList,
+  ClipboardCheck,
+  CircleCheck,
+  Volume2,
+  VolumeX,
+  Bell,
+  LogOut,
+  RefreshCw,
+  Clock3,
+  Utensils,
+  StickyNote,
+  X,
+} from "lucide-react";
+
+import useKitchenRealtime from "../hooks/useKitchenRealtime";
 import "./KitchenDashboard.css";
 
 const API = "http://localhost:5000/api";
-
-// ==========================================
-// TYPES AND INTERFACES
-// ==========================================
 
 type OrderStatus =
   | "PLACED"
   | "ACCEPTED"
   | "PREPARING"
   | "READY";
+
+type OrderFilter = OrderStatus | "ALL";
 
 interface AddOn {
   id: number;
@@ -47,36 +64,44 @@ interface KitchenDashboardProps {
   onLogout: () => void;
 }
 
-// ==========================================
-// ORDER STATUS CONFIGURATION
-// ==========================================
+// ORDER CONFIGURATION
 
-const stages: {
-  status: OrderStatus;
-  label: string;
-  icon: string;
-}[] = [
+const stages = [
   {
     status: "PLACED",
     label: "New Orders",
-    icon: "📋",
+    shortLabel: "New",
+    icon: ClipboardList,
   },
   {
     status: "ACCEPTED",
     label: "Accepted",
-    icon: "✅",
+    shortLabel: "Accepted",
+    icon: ClipboardCheck,
   },
   {
     status: "PREPARING",
     label: "Preparing",
-    icon: "👨‍🍳",
+    shortLabel: "Preparing",
+    icon: ChefHat,
   },
   {
     status: "READY",
     label: "Ready to Serve",
-    icon: "🍽️",
+    shortLabel: "Ready",
+    icon: CircleCheck,
   },
-];
+] as const;
+
+const navigation = [
+  {
+    status: "ALL",
+    label: "All Orders",
+    shortLabel: "All",
+    icon: LayoutGrid,
+  },
+  ...stages,
+] as const;
 
 const nextStatus: Record<
   OrderStatus,
@@ -88,21 +113,14 @@ const nextStatus: Record<
   READY: null,
 };
 
-const buttonLabels: Record<
-  OrderStatus,
-  string
-> = {
+const buttonLabels: Record<OrderStatus, string> = {
   PLACED: "Accept Order",
   ACCEPTED: "Start Preparing",
   PREPARING: "Mark as Ready",
-  READY: "Ready for Waiter ✓",
+  READY: "Ready for Waiter",
 };
 
-// ==========================================
-// KITCHEN DASHBOARD COMPONENT
-// ==========================================
-
-function KitchenDashboard({
+export default function KitchenDashboard({
   token,
   onLogout,
 }: KitchenDashboardProps) {
@@ -110,17 +128,10 @@ function KitchenDashboard({
   const [orders, setOrders] =
     useState<KitchenOrder[]>([]);
 
-  const [loading, setLoading] =
-    useState(true);
-
-  const [error, setError] =
-    useState("");
-
-  const [actionError, setActionError] =
-    useState("");
-
-  const [lastUpdated, setLastUpdated] =
-    useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [lastUpdated, setLastUpdated] = useState("");
 
   const [updatingId, setUpdatingId] =
     useState<number | null>(null);
@@ -128,35 +139,32 @@ function KitchenDashboard({
   const [refreshVersion, setRefreshVersion] =
     useState(0);
 
-    const {
-  connectionStatus,
-  soundEnabled,
-  newOrderCount,
-  soundError,
-  toggleSound,
-  clearNotifications,
-} = useKitchenRealtime(
-  token,
-  setRefreshVersion
-);
-
   const [selectedFilter, setSelectedFilter] =
-    useState<OrderStatus | "ALL">("ALL");
+    useState<OrderFilter>("ALL");
 
-  // ==========================================
-  // FETCH KITCHEN ORDERS AUTOMATICALLY
-  // ==========================================
+  // EXISTING REALTIME CONNECTION
+
+  const {
+    connectionStatus,
+    soundEnabled,
+    newOrderCount,
+    soundError,
+    toggleSound,
+    clearNotifications,
+  } = useKitchenRealtime(
+    token,
+    setRefreshVersion
+  );
+
+  // AUTOMATIC ORDER REFRESH
 
   useEffect(() => {
-
-    // Pause polling during a status update
 
     if (updatingId !== null) return;
 
     const controller = new AbortController();
 
     let active = true;
-
     let timer: number | undefined;
 
     async function loadOrders() {
@@ -171,33 +179,30 @@ function KitchenDashboard({
             headers: {
               Authorization: `Bearer ${token}`,
             },
-
             signal: controller.signal,
+            cache: "no-store",
           }
         );
+
+        if (
+          response.status === 401 ||
+          response.status === 403
+        ) {
+          retry = false;
+        }
 
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-
-          if (
-            response.status === 401 ||
-            response.status === 403
-          ) {
-            retry = false;
-          }
-
           throw new Error(
             data.message ||
-              "Unable to retrieve kitchen orders."
+            "Unable to retrieve kitchen orders."
           );
-
         }
 
         if (!active) return;
 
         setOrders(data.orders);
-
         setError("");
 
         setLastUpdated(
@@ -206,10 +211,7 @@ function KitchenDashboard({
 
       } catch (err) {
 
-        if (
-          active &&
-          !controller.signal.aborted
-        ) {
+        if (active && !controller.signal.aborted) {
 
           setError(
             err instanceof Error
@@ -226,54 +228,38 @@ function KitchenDashboard({
           setLoading(false);
 
           if (retry) {
+
             timer = window.setTimeout(
               loadOrders,
               5000
             );
+
           }
-
         }
-
       }
     }
 
     void loadOrders();
 
     return () => {
-
       active = false;
-
       controller.abort();
-
       window.clearTimeout(timer);
-
     };
 
-  }, [
-    token,
-    updatingId,
-    refreshVersion,
-  ]);
+  }, [token, updatingId, refreshVersion]);
 
-  // ==========================================
   // UPDATE ORDER STATUS
-  // ==========================================
 
-  async function updateOrder(
-    order: KitchenOrder
-  ) {
+  async function updateOrder(order: KitchenOrder) {
 
     const status = nextStatus[order.status];
 
-    if (
-      !status ||
-      updatingId !== null
-    ) {
+    if (!status || updatingId !== null || error) {
       return;
     }
 
     setUpdatingId(order.id);
-
     setActionError("");
 
     try {
@@ -288,27 +274,21 @@ function KitchenDashboard({
             Authorization: `Bearer ${token}`,
           },
 
-          body: JSON.stringify({
-            status,
-          }),
+          body: JSON.stringify({ status }),
         }
       );
 
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-
         throw new Error(
           data.message ||
-            "Unable to update order status."
+          "Unable to update order status."
         );
-
       }
 
-      // Update the dashboard immediately
-
-      setOrders((previous) =>
-        previous.map((entry) =>
+      setOrders(previous =>
+        previous.map(entry =>
           entry.id === order.id
             ? data.order
             : entry
@@ -328,26 +308,44 @@ function KitchenDashboard({
       );
 
     } finally {
-
       setUpdatingId(null);
-
     }
   }
 
-  // ==========================================
   // DASHBOARD CALCULATIONS
-  // ==========================================
+
+  const counts: Record<OrderFilter, number> = {
+    ALL: orders.length,
+
+    PLACED: orders.filter(
+      order => order.status === "PLACED"
+    ).length,
+
+    ACCEPTED: orders.filter(
+      order => order.status === "ACCEPTED"
+    ).length,
+
+    PREPARING: orders.filter(
+      order => order.status === "PREPARING"
+    ).length,
+
+    READY: orders.filter(
+      order => order.status === "READY"
+    ).length,
+  };
 
   const visibleOrders =
     selectedFilter === "ALL"
       ? orders
       : orders.filter(
-          (order) =>
-            order.status === selectedFilter
+          order => order.status === selectedFilter
         );
 
-  function formatTime(value: string) {
+  const selectedTab = navigation.find(
+    tab => tab.status === selectedFilter
+  );
 
+  function formatTime(value: string) {
     return new Date(value).toLocaleTimeString(
       "en-IN",
       {
@@ -356,70 +354,104 @@ function KitchenDashboard({
         hour12: true,
       }
     );
-
   }
 
-  // ==========================================
-  // KITCHEN INTERFACE
-  // ==========================================
+  function navigate(filter: OrderFilter) {
+
+    setSelectedFilter(filter);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "auto",
+    });
+  }
+
+  const connectionLabel = error
+    ? "Connection issue"
+    : loading
+      ? "Connecting"
+      : connectionStatus === "CONNECTED"
+        ? "Live updates active"
+        : connectionStatus === "CONNECTING"
+          ? "Connecting to live server"
+          : "Polling mode active";
 
   return (
 
     <div className="kitchen-page">
 
-      {/* HEADER */}
+      {/* TOP HEADER */}
 
       <header className="kitchen-header">
 
-        <div>
+        <div className="kitchen-brand">
 
-          <h1>👨‍🍳 DineFlow Kitchen</h1>
+          <div className="kitchen-logo">
+            <ChefHat size={25} strokeWidth={1.8} />
+          </div>
 
-          <p>
-            Kitchen Management System
-          </p>
+          <div>
+            <h1>DINEFLOW</h1>
+            <p>KITCHEN WORKSPACE</p>
+          </div>
 
         </div>
 
         <div className="kitchen-header-actions">
-        <button
-  type="button"
-  className="kitchen-sound-button"
-  aria-pressed={soundEnabled}
-  onClick={() => void toggleSound()}
->
-  {soundEnabled
-    ? "🔊 Sound ON"
-    : "🔇 Enable Sound"}
-</button>
-
-<span className="kitchen-notification-count">
-  🔔 {newOrderCount}
-</span>
 
           <span
             className={
               error
                 ? "kitchen-offline"
-                : "kitchen-online"
+                : loading ||
+                  connectionStatus !== "CONNECTED"
+                    ? "kitchen-connecting"
+                    : "kitchen-online"
             }
           >
-            {error
-  ? "● Connection issue"
-  : loading
-    ? "● Connecting"
-    : connectionStatus === "CONNECTED"
-      ? "● Live updates active"
-      : connectionStatus === "CONNECTING"
-        ? "● Connecting to live server"
-        : "● Polling mode active"}
+            <span className="kitchen-status-dot" />
+            {connectionLabel}
           </span>
 
           <button
+            type="button"
+            className="kitchen-sound-button"
+            aria-pressed={soundEnabled}
+            onClick={() => void toggleSound()}
+          >
+
+            {soundEnabled
+              ? <Volume2 size={18} />
+              : <VolumeX size={18} />}
+
+            <span>
+              {soundEnabled
+                ? "Sound on"
+                : "Enable sound"}
+            </span>
+
+          </button>
+
+          <button
+            type="button"
+            className="kitchen-notification-count"
+            aria-label={
+              `${newOrderCount} new order notifications`
+            }
+            title="View new orders"
+            onClick={() => navigate("PLACED")}
+          >
+            <Bell size={18} />
+            <span>{newOrderCount}</span>
+          </button>
+
+          <button
+            type="button"
             className="kitchen-logout"
             onClick={onLogout}
           >
-            Logout
+            <LogOut size={17} />
+            <span>Sign out</span>
           </button>
 
         </div>
@@ -427,42 +459,57 @@ function KitchenDashboard({
       </header>
 
       <main className="kitchen-main">
-      {newOrderCount > 0 && (
-  <div
-    className="kitchen-new-order-alert"
-    role="status"
-  >
-    <span className="kitchen-alert-bell">
-      🔔
-    </span>
 
-    <div>
-      <h3>New Customer Order!</h3>
+        {/* NOTIFICATIONS */}
 
-      <p>
-        {newOrderCount} new order
-        notification(s) received.
-        Check your order dashboard.
-      </p>
-    </div>
+        {newOrderCount > 0 && (
 
-    <button
-      type="button"
-      onClick={clearNotifications}
-      aria-label="Dismiss notifications"
-    >
-      ✕
-    </button>
-  </div>
-)}
+          <div
+            className="kitchen-new-order-alert"
+            role="status"
+          >
 
-{soundError && (
-  <p className="kitchen-error">
-    {soundError}
-  </p>
-)}
+            <Bell
+              size={25}
+              className="kitchen-alert-bell"
+            />
 
-        {/* WELCOME SECTION */}
+            <div>
+              <h3>New customer orders</h3>
+
+              <p>
+                {newOrderCount} new order
+                notification(s) received.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              className="kitchen-alert-view"
+              onClick={() => navigate("PLACED")}
+            >
+              View orders
+            </button>
+
+            <button
+              type="button"
+              onClick={clearNotifications}
+              aria-label="Dismiss notifications"
+            >
+              <X size={19} />
+            </button>
+
+          </div>
+
+        )}
+
+        {soundError && (
+          <div className="kitchen-error" role="alert">
+            {soundError}
+          </div>
+        )}
+
+        {/* PAGE INTRODUCTION */}
 
         <section className="kitchen-welcome">
 
@@ -470,72 +517,76 @@ function KitchenDashboard({
             RESTAURANT OPERATIONS
           </p>
 
-          <h2>Kitchen Dashboard</h2>
+          <h2>
+            Kitchen <span>Workspace.</span>
+          </h2>
 
           <p>
-            Manage incoming orders and keep
-            every customer updated.
+            Manage incoming orders, prepare dishes
+            and keep restaurant operations moving.
           </p>
 
         </section>
 
-        {/* STATISTICS */}
+        {/* ORDER STATISTICS */}
 
-        <section className="kitchen-statistics">
+        <section
+          className="kitchen-statistics"
+          aria-label="Order statistics"
+        >
 
-          {stages.map((stage) => (
+          {stages.map(stage => {
 
-            <button
-              type="button"
-              key={stage.status}
+            const Icon = stage.icon;
 
-              aria-pressed={
-                selectedFilter === stage.status
-              }
+            return (
 
-              className={
-                `kitchen-stat-card ${
-                  stage.status.toLowerCase()
-                } ${
+              <button
+                type="button"
+                key={stage.status}
+                aria-pressed={
                   selectedFilter === stage.status
-                    ? "kitchen-stat-active"
-                    : ""
-                }`
-              }
+                }
+                className={
+                  `kitchen-stat-card
+                   ${stage.status.toLowerCase()}
+                   ${
+                     selectedFilter === stage.status
+                       ? "kitchen-stat-active"
+                       : ""
+                   }`
+                }
+                onClick={() =>
+                  setSelectedFilter(
+                    selectedFilter === stage.status
+                      ? "ALL"
+                      : stage.status
+                  )
+                }
+              >
 
-              onClick={() =>
-                setSelectedFilter(
-                  selectedFilter === stage.status
-                    ? "ALL"
-                    : stage.status
-                )
-              }
-            >
+                <div className="kitchen-stat-top">
 
-              <span className="kitchen-stat-icon">
-                {stage.icon}
-              </span>
+                  <span>{stage.label}</span>
 
-              <span>
-                {stage.label}
-              </span>
+                  <Icon
+                    size={21}
+                    strokeWidth={1.7}
+                    className="kitchen-stat-icon"
+                  />
 
-              <strong>
+                </div>
 
-                {orders.filter(
-                  (order) =>
-                    order.status === stage.status
-                ).length}
+                <strong>{counts[stage.status]}</strong>
 
-              </strong>
+              </button>
 
-            </button>
-
-          ))}
+            );
+          })}
 
         </section>
 
-        {/* ORDER FILTERS */}
+        {/* ORDERS TOOLBAR */}
 
         <section className="kitchen-toolbar">
 
@@ -544,10 +595,7 @@ function KitchenDashboard({
             <h2>
               {selectedFilter === "ALL"
                 ? "All Active Orders"
-                : stages.find(
-                    (stage) =>
-                      stage.status === selectedFilter
-                  )?.label}
+                : selectedTab?.label}
             </h2>
 
             <p>
@@ -556,42 +604,31 @@ function KitchenDashboard({
 
           </div>
 
-          <div className="kitchen-toolbar-actions">
-
-            <button
-              className="kitchen-refresh"
-              onClick={() =>
-                setSelectedFilter("ALL")
-              }
-            >
-              All Orders
-            </button>
-
-            <button
-              className="kitchen-refresh"
-
-              disabled={
-                updatingId !== null
-              }
-
-              onClick={() =>
-                setRefreshVersion(
-                  (version) => version + 1
-                )
-              }
-            >
-              ↻ Refresh
-            </button>
-
-          </div>
+          <button
+            type="button"
+            className="kitchen-refresh"
+            disabled={updatingId !== null}
+            onClick={() =>
+              setRefreshVersion(
+                version => version + 1
+              )
+            }
+          >
+            <RefreshCw size={16} />
+            Refresh
+          </button>
 
         </section>
 
         {lastUpdated && (
 
           <p className="kitchen-last-updated">
+            <Clock3 size={14} />
+
             Last updated: {lastUpdated}
+
             {" · "}
+
             Auto-refresh every 5 seconds
           </p>
 
@@ -601,7 +638,7 @@ function KitchenDashboard({
 
         {loading && (
 
-          <div className="kitchen-empty">
+          <div className="kitchen-empty" role="status">
 
             <div className="kitchen-spinner" />
 
@@ -611,30 +648,26 @@ function KitchenDashboard({
 
         )}
 
-        {/* ERROR STATE */}
+        {/* ERROR STATES */}
 
         {error && (
 
-          <div
-            className="kitchen-error"
-            role="alert"
-          >
+          <div className="kitchen-error" role="alert">
+
             {error}
 
             <p>
               Check your backend connection.
-              If your login expired, log in again.
+              If your login expired, sign in again.
             </p>
+
           </div>
 
         )}
 
         {actionError && (
 
-          <div
-            className="kitchen-error"
-            role="alert"
-          >
+          <div className="kitchen-error" role="alert">
             {actionError}
           </div>
 
@@ -648,66 +681,79 @@ function KitchenDashboard({
 
             <div className="kitchen-empty">
 
-              <span>🍽️</span>
+              <Utensils
+                size={42}
+                strokeWidth={1.3}
+              />
 
               <h3>No orders available</h3>
 
               <p>
-                Orders will appear here automatically.
+                Orders in this section will appear
+                automatically.
               </p>
 
             </div>
 
         )}
 
-        {/* ORDER CARDS */}
+        {/* ORDER TICKETS */}
 
         <section className="kitchen-order-grid">
 
-          {visibleOrders.map((order) => (
+          {visibleOrders.map(order => (
 
             <article
               key={order.id}
-              className="kitchen-order-card"
+              className={
+                `kitchen-order-card
+                 kitchen-ticket-${order.status.toLowerCase()}`
+              }
             >
 
               <div className="kitchen-order-heading">
 
                 <div>
 
-                  <h2>Order #{order.id}</h2>
-
-                  <p>
-                    Table {order.tableNumber}
+                  <p className="kitchen-ticket-label">
+                    ORDER TICKET
                   </p>
+
+                  <h2>
+                    #{order.id}
+                  </h2>
 
                 </div>
 
-                <span
-                  className={
-                    `kitchen-status ${
-                      order.status.toLowerCase()
-                    }`
-                  }
-                >
-                  {order.status}
-                </span>
+                <div className="kitchen-ticket-meta">
+
+                  <span className="kitchen-table-label">
+                    TABLE {order.tableNumber}
+                  </span>
+
+                  <span
+                    className={
+                      `kitchen-status ${order.status.toLowerCase()}`
+                    }
+                  >
+                    {order.status}
+                  </span>
+
+                </div>
 
               </div>
 
               <div className="kitchen-order-time">
+                <Clock3 size={15} />
 
-                🕒 Ordered at:{" "}
-
-                {formatTime(order.createdAt)}
-
+                Ordered at: {formatTime(order.createdAt)}
               </div>
 
               {/* FOOD ITEMS */}
 
               <div className="kitchen-order-items">
 
-                {order.items.map((item) => (
+                {order.items.map(item => (
 
                   <div
                     className="kitchen-food-item"
@@ -718,33 +764,22 @@ function KitchenDashboard({
 
                       <h3>{item.name}</h3>
 
-                      <span>
-                        × {item.quantity}
-                      </span>
+                      <span>× {item.quantity}</span>
 
                     </div>
 
                     {item.variant && (
-
-                      <p>
-                        Portion: {item.variant}
-                      </p>
-
+                      <p>Portion: {item.variant}</p>
                     )}
 
                     {Array.isArray(item.addOns) &&
                       item.addOns.length > 0 && (
 
                         <p className="kitchen-extras">
-
                           Extras:{" "}
-
                           {item.addOns
-                            .map(
-                              (extra) => extra.name
-                            )
+                            .map(extra => extra.name)
                             .join(", ")}
-
                         </p>
 
                     )}
@@ -752,11 +787,7 @@ function KitchenDashboard({
                     {item.instructions && (
 
                       <p className="kitchen-instructions">
-
-                        Instructions:{" "}
-
-                        {item.instructions}
-
+                        Instructions: {item.instructions}
                       </p>
 
                     )}
@@ -770,7 +801,11 @@ function KitchenDashboard({
               {order.note && (
 
                 <div className="kitchen-note">
-                  📝 {order.note}
+
+                  <StickyNote size={17} />
+
+                  <span>{order.note}</span>
+
                 </div>
 
               )}
@@ -782,37 +817,34 @@ function KitchenDashboard({
                 <span>Total quantity</span>
 
                 <strong>
-
                   {order.items.reduce(
                     (total, item) =>
                       total + item.quantity,
                     0
                   )}
-
                 </strong>
 
               </div>
 
-              {/* STATUS UPDATE BUTTON */}
+              {/* UPDATE STATUS */}
 
               <button
-
+                type="button"
                 className={
-                  `kitchen-action-button ${
-                    order.status.toLowerCase()
-                  }`
+                  `kitchen-action-button
+                   ${order.status.toLowerCase()}`
                 }
-
                 disabled={
                   order.status === "READY" ||
                   updatingId !== null ||
                   Boolean(error)
                 }
-
-                onClick={() =>
-                  void updateOrder(order)
-                }
+                onClick={() => void updateOrder(order)}
               >
+
+                {order.status === "READY" && (
+                  <CircleCheck size={18} />
+                )}
 
                 {updatingId === order.id
                   ? "Updating..."
@@ -829,14 +861,70 @@ function KitchenDashboard({
       </main>
 
       <footer className="kitchen-footer">
-
         DineFlow · Kitchen Management System
-
       </footer>
 
-    </div>
+      {/* FLOATING BOTTOM NAVIGATION */}
 
+      <nav
+        className="kitchen-floating-nav"
+        aria-label="Kitchen order navigation"
+      >
+
+        {navigation.map(tab => {
+
+          const Icon = tab.icon;
+          const isActive = selectedFilter === tab.status;
+
+          return (
+
+            <button
+              type="button"
+              key={tab.status}
+              className={
+                `kitchen-nav-item
+                 ${isActive ? "kitchen-nav-active" : ""}`
+              }
+              aria-pressed={isActive}
+              aria-label={
+                `${tab.label}, ${counts[tab.status]} orders`
+              }
+              onClick={() => navigate(tab.status)}
+            >
+
+              <div className="kitchen-nav-icon">
+
+                <Icon
+                  size={23}
+                  strokeWidth={1.8}
+                  aria-hidden="true"
+                />
+
+                {counts[tab.status] > 0 && (
+
+                  <span className="kitchen-nav-count">
+                    {counts[tab.status] > 99
+                      ? "99+"
+                      : counts[tab.status]}
+                  </span>
+
+                )}
+
+              </div>
+
+              <span className="kitchen-nav-label">
+                {tab.shortLabel}
+              </span>
+
+              <span className="kitchen-nav-indicator" />
+
+            </button>
+
+          );
+        })}
+
+      </nav>
+
+    </div>
   );
 }
-
-export default KitchenDashboard;
